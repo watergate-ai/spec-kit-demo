@@ -1,0 +1,68 @@
+name: speckit-flow
+description: "Spec Kit: specify → clarify (loop until clear) → plan → tasks → analyze (loop until fixed) → implement → converge (loop until done)."
+steps:
+  - id: specify
+    name: Specify
+    model: claude-sonnet-5-5
+    prompt: |
+      /speckit-specify {{task}}
+      Work autonomously, never ask the user questions; record assumptions in the spec.
+
+  # ── Clarify loop ── repeats until no ambiguity remains
+  - id: clarify
+    name: Clarify
+    model: claude-opus-5-5
+    prompt: |
+      /speckit-clarify
+      Answer every question yourself with the best-justified choice and write it into the spec.
+      Afterwards write the number of ambiguities / [NEEDS CLARIFICATION] markers STILL remaining
+      (0 = spec fully clear) to .specify/status/clarify.txt (create the directory, file contains only the number).
+  - id: clarify-check
+    name: Clarify clear?
+    command: 'test "$(cat .specify/status/clarify.txt)" = 0 && ! grep -rq "NEEDS CLARIFICATION" specs/*/spec.md'
+    onFail: { retry: clarify, max: 6 }
+
+  - id: plan
+    name: Plan
+    model: claude-opus-5-5
+    prompt: |
+      /speckit-plan
+      Work autonomously, never ask the user questions.
+
+  - id: tasks
+    name: Tasks
+    model: claude-sonnet-5-5
+    prompt: /speckit-tasks
+
+  # ── Analyze loop ── repeats until a round finds nothing to fix
+  - id: analyze
+    name: Analyze + fix
+    model: claude-opus-5-5
+    prompt: |
+      /speckit-analyze
+      Then FIX every finding (CRITICAL to LOW) by editing spec.md, plan.md and tasks.md — do not only report.
+      Write the number of findings analyze reported in THIS round (before your fixes; 0 = already clean)
+      to .specify/status/analyze.txt (file contains only the number).
+  - id: analyze-check
+    name: Analyze clean?
+    command: 'test "$(cat .specify/status/analyze.txt)" = 0'
+    onFail: { retry: analyze, max: 6 }
+
+  - id: implement
+    name: Implement
+    model: claude-sonnet-5-5
+    prompt: /speckit-implement
+
+  # ── Converge loop ── repeats until spec, tasks and code agree and the build is green
+  - id: converge
+    name: Converge
+    model: claude-opus-5-5
+    prompt: |
+      /speckit-converge
+      Fix every gap between spec, tasks and code (implement missing work, make build and tests pass).
+      Write the number of gaps or failing checks STILL remaining (0 = everything done and verified)
+      to .specify/status/converge.txt (file contains only the number).
+  - id: converge-check
+    name: Converge done?
+    command: 'test "$(cat .specify/status/converge.txt)" = 0 && npm run build'
+    onFail: { retry: converge, max: 6 }
