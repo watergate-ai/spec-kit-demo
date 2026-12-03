@@ -1,0 +1,110 @@
+/* Tracker layout only. Uses only var(--group-name) tokens. */
+
+.tracker {
+  max-width: var(--size-content-max);
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.tracker__subtitle {
+  color: var(--color-text-muted);
+}
+
+.tracker__notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.tracker__notices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tracker__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-card-min)), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.tracker__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tracker__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.tracker__summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.tracker__summary dt {
+  color: var(--color-text-muted);
+}
+
+.tracker__summary dd {
+  margin: 0;
+  font-weight: var(--font-weight-strong);
+}
+
+.tracker__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tracker__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.tracker__item-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  flex: 1 1 var(--size-card-min);
+}
+
+.tracker__item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.tracker__item-amount {
+  font-weight: var(--font-weight-strong);
+}
+
+.tracker__bars {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}

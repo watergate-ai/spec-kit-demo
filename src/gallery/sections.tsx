@@ -4,6 +4,8 @@ import { Button, buttonVariants, type ButtonVariant } from '../components/Button
 import { Card } from '../components/Card';
 import { EmptyState } from '../components/EmptyState';
 import { Input } from '../components/Input';
+import { ProportionBar } from '../components/ProportionBar';
+import { Select } from '../components/Select';
 import { colorRoles, cssVar, textStyles, tokens, type ColorName } from '../design/tokens';
 import { UsageRule } from './UsageRule';
 
@@ -223,6 +225,44 @@ export function EmptyStatesSection() {
   );
 }
 
+const selectOptions = [
+  { value: 'a', label: 'Option A' },
+  { value: 'b', label: 'Option B' },
+];
+
+export function SelectSection() {
+  return (
+    <Section id="select" heading="Select">
+      <UsageRule
+        use="Choosing one value from a short fixed list with a visible label."
+        avoid="More than about 10 options, or yes/no choices."
+      />
+      <div className="gallery-grid">
+        <Select label="Choice" options={selectOptions} hint="Pick one." />
+        <Select label="Choice (disabled)" options={selectOptions} disabled />
+        <Select label="Choice (error)" options={selectOptions} error="Pick a valid option." />
+      </div>
+    </Section>
+  );
+}
+
+export function ProportionBarSection() {
+  return (
+    <Section id="proportion-bar" heading="Proportion bar">
+      <UsageRule
+        use="Showing a part of a whole next to its exact number."
+        avoid="Using it as the only carrier of the value, or for progress over time."
+      />
+      <div className="gallery-grid">
+        <ProportionBar label="Empty" valueText="0 (0%)" ratio={0} />
+        <ProportionBar label="Middle" valueText="30 (60%)" ratio={0.6} />
+        <ProportionBar label="Full" valueText="50 (100%)" ratio={1} />
+        <ProportionBar label={LONG_TEXT} valueText="Long labels wrap" ratio={0.3} />
+      </div>
+    </Section>
+  );
+}
+
 export const sections = [
   { id: 'colour', heading: 'Colour', Component: ColourSection },
   { id: 'typography', heading: 'Typography', Component: TypographySection },
@@ -232,4 +272,6 @@ export const sections = [
   { id: 'cards', heading: 'Cards', Component: CardsSection },
   { id: 'badges', heading: 'Badges', Component: BadgesSection },
   { id: 'empty-states', heading: 'Empty states', Component: EmptyStatesSection },
+  { id: 'select', heading: 'Select', Component: SelectSection },
+  { id: 'proportion-bar', heading: 'Proportion bar', Component: ProportionBarSection },
 ] as const satisfies readonly { id: string; heading: string; Component: ComponentType }[];

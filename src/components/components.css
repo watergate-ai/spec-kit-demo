@@ -216,7 +216,36 @@ p {
 }
 
 /* Keyboard focus: one shared ring for every interactive element (buttons, inputs, links) */
-:where(a[href], button, input):focus-visible {
+:where(a[href], button, input, select):focus-visible {
   outline: var(--size-focus-ring-width) solid var(--color-focus);
   outline-offset: var(--size-focus-ring-offset);
+}
+
+/* Proportion bar */
+.ds-proportion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ds-proportion__text {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.ds-proportion__track {
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-neutral-bg);
+  overflow: hidden;
+}
+
+.ds-proportion__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
 }
