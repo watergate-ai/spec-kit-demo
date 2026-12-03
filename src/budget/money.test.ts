@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMoney, parseAmount, subtractGrosz, sumGrosz, toGrosz, type Grosz } from './money';
+import { formatAmountInput, formatMoney, parseAmount, subtractGrosz, sumGrosz, toGrosz, type Grosz } from './money';
 import { g, plain } from './testUtil';
 
 const val = (text: string) => {
@@ -64,5 +64,16 @@ describe('sum / subtract / toGrosz', () => {
   it('exact integer sum', () => {
     const xs: Grosz[] = Array.from({ length: 1000 }, () => g(1));
     expect(sumGrosz(xs)).toBe(1000);
+  });
+});
+
+describe('formatAmountInput', () => {
+  it('formats normal, smallest and max amounts', () => {
+    expect(formatAmountInput(g(2550))).toBe('25,50');
+    expect(formatAmountInput(g(5))).toBe('0,05');
+    expect(formatAmountInput(g(100_000_000))).toBe('1000000,00');
+  });
+  it('round-trips through parseAmount', () => {
+    for (const n of [1, 5, 99, 100, 2550, 100_000_000]) expect(val(formatAmountInput(g(n)))).toBe(n);
   });
 });

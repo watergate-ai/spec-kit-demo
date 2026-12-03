@@ -29,6 +29,13 @@ export function parseAmount(
   return { ok: true, value: value as Grosz };
 }
 
+/** Plain editable text for an amount (e.g. 2550 → "25,50"); integer math only. */
+export function formatAmountInput(amount: Grosz): string {
+  const zl = Math.floor(amount / 100);
+  const gr = amount % 100;
+  return `${zl},${String(gr).padStart(2, '0')}`;
+}
+
 const currency = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' });
 
 export function formatMoney(amount: Grosz): string {

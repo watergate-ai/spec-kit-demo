@@ -35,7 +35,7 @@ export function ExpenseList({
 
   return (
     <div ref={rootRef}>
-      <Card heading={text.list.heading} headingLevel={2}>
+      <Card heading={text.list.heading} headingLevel={2} headingFocusable>
         {expenses.length === 0 ? (
           <EmptyState title={text.list.emptyTitle} description={text.list.emptyDescription} />
         ) : (

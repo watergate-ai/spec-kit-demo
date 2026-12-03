@@ -1,15 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { validateBudgetInput } from '../budget/expense';
-import { type Grosz } from '../budget/money';
+import { formatAmountInput, type Grosz } from '../budget/money';
 import { Button } from '../components/Button';
 import { Card } from '../components/Card';
 import { Input } from '../components/Input';
 import { text } from './text';
 
-const toText = (g: Grosz) => (g / 100).toFixed(2).replace('.', ',');
-
 export function BudgetForm({ budget, onSet }: { budget: Grosz | null; onSet: (amount: Grosz) => void }) {
-  const [value, setValue] = useState(budget === null ? '' : toText(budget));
+  const [value, setValue] = useState(budget === null ? '' : formatAmountInput(budget));
   const [error, setError] = useState<string | undefined>();
 
   function submit(e: FormEvent) {
@@ -20,7 +18,7 @@ export function BudgetForm({ budget, onSet }: { budget: Grosz | null; onSet: (am
       return;
     }
     setError(undefined);
-    setValue(toText(r.value));
+    setValue(formatAmountInput(r.value));
     onSet(r.value);
   }
 
