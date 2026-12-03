@@ -26,7 +26,7 @@ in [contracts/budget-core.md](contracts/budget-core.md), the stored shape in
 | Field | Type | Validation (FR-003/004) |
 |-------|------|------------------------|
 | `id` | `string` | Non-empty, unique within the document. Generated, never shown. |
-| `description` | `string` | Trimmed; length 1–100. |
+| `description` | `string` | Trimmed; length 1–100 (JavaScript `string.length`). |
 | `amount` | `Grosz` | `parseAmount` rules (see Budget). |
 | `date` | `LocalDate` | Valid date; `firstOfMonth(today) ≤ date ≤ today` **at entry time only**. |
 | `category` | `Category` | One of the four. |
@@ -50,7 +50,7 @@ in [contracts/budget-core.md](contracts/budget-core.md), the stored shape in
 | `spent: Grosz` | Exact integer sum of `expenses[].amount` |
 | `remaining: Grosz \| null` | `budget − spent` (may be negative); `null` when budget is `null` |
 | `overspent: boolean` | `remaining !== null && remaining < 0` |
-| `byCategory` | 4 rows in fixed order: `{ category, total: Grosz, ratio: number (0–1, exact), percent: integer }`; `ratio = percent = 0` when `spent = 0` |
+| `byCategory` | 4 rows in fixed order: `{ category, total: Grosz, ratio: number (0–1, exact) = total / spent, percent: integer = Math.round(total × 100 / spent) }`, each rounded independently (the four may total 98–102); `ratio = percent = 0` when `spent = 0` |
 
 ## Form input (UI boundary)
 

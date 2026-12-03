@@ -52,8 +52,8 @@ feature-001 code; no NEEDS CLARIFICATION remained. Decisions below.
   normalising U+00A0/U+202F to a plain space.
 - **Rationale**: Native, correct Polish format; `g / 100` happens only at display for integers ≤ 1e11,
   which are exact enough for two-decimal formatting.
-- **Alternatives**: Hand-rolled formatter (more code, more bugs). The spec's "−5,00 zł" (U+2212) is an
-  example; Intl's hyphen-minus is accepted, and overspending is additionally signalled by a badge (FR-020).
+- **Alternatives**: Hand-rolled formatter (more code, more bugs). The spec's example uses Intl's
+  hyphen-minus ("-5,00 zł"), and overspending is additionally signalled by a badge (FR-020).
 
 ## R6. Dates and "current month"
 

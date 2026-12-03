@@ -43,6 +43,9 @@ the current month; the summary shows 35.50 PLN spent and 64.50 PLN remaining.
 5. **Given** the student enters a budget that is empty, zero, negative or not a number,
    **When** they confirm, **Then** it is rejected with a message next to the field and the
    previous budget (if any) is unchanged.
+6. **Given** only a keyboard, **When** the student Tabs to the budget field, types an amount and
+   presses Enter, **Then** the budget is set; focus is visible throughout and any error is
+   announced as the field's description.
 
 ---
 
@@ -75,6 +78,9 @@ the expense appears in the list and spent increases by 12,50 zł.
    (local) and a category is preselected, so a quick entry needs only description and amount.
 7. **Given** expenses saved in an earlier month, **When** a new month begins, **Then** they are
    kept in storage but excluded from the new month's list, totals and breakdown.
+8. **Given** only a keyboard, **When** the student Tabs through description, amount, date and
+   category and presses Enter, **Then** the expense is added (or each invalid field shows its
+   error and focus moves to the first invalid field), with visible focus throughout.
 
 ---
 
@@ -95,6 +101,9 @@ The student removes a mistaken or outdated expense from the current month's list
 2. **Given** the last expense of the month is deleted, **Then** the empty state for the expense
    list is shown and spent returns to 0,00 zł.
 3. **Given** many expenses, **When** one is deleted, **Then** only that expense is removed.
+4. **Given** only a keyboard, **When** the student Tabs to an expense's delete control (whose
+   accessible name identifies the expense) and presses Enter or Space, **Then** the expense is
+   deleted and focus moves to a neighbouring delete control or, if none is left, the list heading.
 
 ---
 
@@ -157,8 +166,9 @@ are the shared components.
 **Acceptance Scenarios**:
 
 1. **Given** the gallery was reachable before this feature, **When** this feature is complete,
-   **Then** it is reachable the same way, with the same content, and the tracker is the default
-   experience for students.
+   **Then** it is reachable the same way, every pre-existing section is unchanged, and the tracker
+   is the default experience for students. Sections documenting shared components added by this
+   feature may be appended (additive only).
 2. **Given** any design token is changed in its single source, **When** the app is viewed,
    **Then** both the gallery and the tracker reflect the change.
 
@@ -178,15 +188,16 @@ are the shared components.
 - Month rollover while the app is open or between visits: the view is for the month containing
   today's local date, so a new month starts with zero spent and the full budget; old expenses
   are kept but not shown in current-month totals.
-- Expenses exceeding the budget: remaining is shown as a negative figure (e.g. −5,00 zł) with a
+- Expenses exceeding the budget: remaining is shown as a negative figure (e.g. -5,00 zł) with a
   non-colour-only indication; it is not blocked. (A dedicated overspending warning is out of
   scope.)
 - Decimal arithmetic: 0.1 + 0.2 PLN must total exactly 0,30 zł; totals never show float artefacts.
 - Persisted storage unavailable or full: the student is told that data could not be saved;
   in-session data keeps working.
 - Several expenses with identical content: each is independent; deleting one removes only it.
-- Share rounding: category percentages are whole numbers and the shown shares must not exceed
-  100% in total by more than rounding allows; bar widths use exact proportions.
+- Share rounding: each category percentage is its share rounded independently to the nearest
+  whole number, so the four shown percentages may total 98–102%; bar widths use exact
+  proportions, not the rounded percentages.
 
 ## Requirements *(mandatory)*
 
@@ -233,9 +244,10 @@ are the shared components.
 - **FR-017**: The tracker MUST be built from the existing design system: all colours, spacing
   and typography come from the shared design tokens, and buttons, inputs, cards, badges and empty
   states are the shared components. No parallel visual styles are introduced.
-- **FR-018**: The existing design-system gallery MUST remain available, with unchanged content
-  and behaviour and the same access rules as before; the tracker MUST be what students see by
-  default.
+- **FR-018**: The existing design-system gallery MUST remain available, with its pre-existing
+  sections and behaviour unchanged and the same access rules as before; new sections documenting
+  shared components added by this feature MAY be appended. The tracker MUST be what students see
+  by default.
 - **FR-019**: The whole tracker MUST be operable by keyboard alone with visible focus, labelled
   fields, and errors programmatically associated with their fields; delete controls MUST have
   accessible names identifying the expense.
@@ -281,9 +293,8 @@ are the shared components.
 ## Assumptions
 
 - **Dependency**: This feature builds on the earlier design-system-gallery feature (design tokens,
-  Button/Input/Card/Badge/EmptyState components, gallery). That work is not yet committed on the
-  branch this spec was created on; it must be integrated into the working branch before planning
-  or implementation. This spec adds no design values or components of its own beyond composing
+  Button/Input/Card/Badge/EmptyState components, gallery). That work has been integrated into the
+  working branch (commit c1eb3fc) and is verified as the baseline before implementation. This spec adds no design values or components of its own beyond composing
   the existing ones; if a needed component pattern is missing, it is added to the shared design
   system rather than styled locally.
 - The earlier feature decided the gallery is development-only and excluded from what students use;
@@ -304,6 +315,9 @@ are the shared components.
   warning is a separate future feature.
 - Category order in the breakdown is fixed: food, transport, education, other.
 - When storage is unavailable, the app keeps working for the session and informs the student.
+- The expense date is picked with the browser's native date control; its picker chrome follows
+  the browser's own locale, which the app cannot control. All dates the app itself renders are
+  Polish (FR-012).
 - The constitution (integer grosz amounts, local-only data, strict TypeScript, tested financial
   logic, keyboard accessibility) applies; those are planning constraints and are not restated as
   implementation detail here.

@@ -9,6 +9,8 @@ defined in [../data-model.md](../data-model.md). Signatures are the contract; in
 type Grosz = number & { readonly __brand: 'Grosz' };
 const MAX_AMOUNT: Grosz;                       // 100_000_000 (1 000 000,00 zł)
 
+function toGrosz(n: number): Grosz | null;   // integer in 1…MAX_AMOUNT, else null (used by storage)
+
 type AmountError = 'empty' | 'notPositive' | 'notNumber' | 'tooPrecise' | 'tooLarge';
 function parseAmount(text: string): { ok: true; value: Grosz } | { ok: false; error: AmountError };
 function formatMoney(amount: Grosz): string;   // pl-PL currency, e.g. "35,50 zł"
@@ -28,7 +30,10 @@ function subtractGrosz(a: Grosz, b: Grosz): Grosz;
 
 Required test cases include: `"25.50"`→2550, `"25,50"`→2550, `"10"`→1000, `" 7,5 "`→750, `"0.1"`+`"0.2"`
 summed → 30 formatted `"0,30 zł"`, `""`, `"0"`, `"0,00"`, `"-5"`, `"abc"`, `"25 zł"`, `"10.999"`,
-`"1000000"`→ok, `"1000000,01"`→`tooLarge`.
+`"1000000"`→ok, `"1000000,01"`→`tooLarge`. `formatMoney` (Intl `pl-PL` PLN; compare after normalising
+U+00A0/U+202F to a space, research.md R5; the minus is `-`): 0 → `"0,00 zł"`, 3550 → `"35,50 zł"`, −500 → `"-5,00 zł"`,
+100000 → `"1000,00 zł"`, 1000000 → `"10 000,00 zł"`. `sumGrosz([])` → 0; `subtractGrosz` may return
+negative (1000 − 1500 → −500). `toGrosz`: 1 and 100 000 000 ok; 0, −1, 1.5, 100 000 001 → null.
 
 ## dates.ts
 
@@ -36,6 +41,7 @@ summed → 30 formatted `"0,30 zł"`, `""`, `"0"`, `"0,00"`, `"-5"`, `"abc"`, `"
 type LocalDate = string;                        // YYYY-MM-DD
 function todayLocal(now?: Date): LocalDate;     // local getters, never toISOString
 function monthOf(date: LocalDate): string;      // "YYYY-MM"
+function firstOfMonth(date: LocalDate): LocalDate; // "YYYY-MM-01"
 function isValidLocalDate(text: string): text is LocalDate;
 type DateError = 'invalid' | 'future' | 'otherMonth';
 function checkExpenseDate(text: string, today: LocalDate): DateError | null;

@@ -41,7 +41,7 @@ O(n) over stored expenses, trivial for a student's volume
 already set in `index.html`); tokens-only styling enforced by the existing `tokens.test.ts`;
 keyboard-operable; no horizontal scroll at 375px
 
-**Scale/Scope**: 1 screen, 5 tracker components, 2 new shared components, ~6 pure modules with tests
+**Scale/Scope**: 1 screen, 6 tracker components (`Tracker` page + 5 sections), 2 new shared components, ~6 pure modules with tests
 
 ## Constitution Check
 
@@ -83,10 +83,11 @@ specs/002-budget-tracker/
 ```text
 src/
 ├── main.tsx                 # CHANGED: default view renders <Tracker/>; #gallery branch untouched
+│                            # (index.html: CHANGED only <title> to Polish, FR-001)
 ├── budget/                  # NEW pure logic, no React, no DOM (except injected Storage)
-│   ├── money.ts             # Grosz type, parseAmount, formatMoney, MAX_AMOUNT
+│   ├── money.ts             # Grosz type, toGrosz, parseAmount, formatMoney, sumGrosz, subtractGrosz, MAX_AMOUNT
 │   ├── money.test.ts
-│   ├── dates.ts             # LocalDate, todayLocal, monthOf, isInCurrentMonthUpToToday, formatDate, formatMonth
+│   ├── dates.ts             # LocalDate, todayLocal, monthOf, firstOfMonth, isValidLocalDate, checkExpenseDate, formatDate, formatMonth
 │   ├── dates.test.ts
 │   ├── expense.ts           # Category, Expense, validateExpenseInput, validateBudgetInput
 │   ├── expense.test.ts

@@ -41,7 +41,8 @@ Order puts the summary first so the answer to "how much is left" is the first th
 - Fields: `Input` "Opis" (`maxLength` not set, so the 100-char rule shows its message); `Input`
   "Kwota (zł)" `inputMode="decimal"`; `Input type="date"` "Data" with `min`=1st of month, `max`=today,
   default today; `Select` "Kategoria" options Jedzenie/Transport/Edukacja/Inne, default Jedzenie.
-- `Button` primary type submit "Dodaj wydatek". Enter in any field submits.
+- `Button` primary type submit "Dodaj wydatek". Enter in any field submits. The `<form>` has
+  `noValidate` (as does BudgetForm) so native `min`/`max` checks never pre-empt the Polish field errors.
 - On failure: every invalid field shows its own error; focus moves to the first invalid field; nothing saved.
 - On success: expense added, description and amount cleared, date reset to today, category kept,
   focus returns to "Opis" for the next entry.
