@@ -1,50 +1,90 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Student Budget Tracker Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Simplicity First
+The app MUST stay small. Every feature MUST use the least code and the fewest moving parts that
+satisfy its acceptance criteria. Speculative abstractions, configurability nobody asked for, and
+"future-proofing" MUST NOT be added. A new runtime or dev dependency MUST be justified in the plan
+(what it does, why the platform/React/TypeScript cannot do it cheaply); the default answer is no.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+Rationale: a student budgeting app has a narrow job. Complexity is the main way it can fail.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Strict TypeScript
+All source MUST be TypeScript with `strict` enabled in `tsconfig.json`; the setting MUST NOT be
+loosened. `any`, `@ts-ignore` and `@ts-expect-error` MUST NOT be used without an inline comment
+explaining why. `npm run build` (which runs `tsc --noEmit`) MUST pass before work is considered done.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Rationale: money logic is where silent type coercion causes real errors.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Reusable UI Components
+UI MUST be composed from small, typed, reusable components. A visual or behavioural pattern used in
+two or more places MUST be extracted into a shared component instead of being duplicated. Components
+MUST take data and callbacks via props and MUST NOT embed financial calculations (see Principle VIII).
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### IV. Single Source of Design Tokens
+Colors, spacing, typography, radii and other design values MUST be defined once, in a single
+design-token source, and referenced everywhere else. Hard-coded color, spacing or font literals in
+components or stylesheets MUST NOT be introduced. Changing a token MUST be a one-place edit.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### V. Keyboard Accessibility
+Every feature MUST be fully operable with the keyboard alone. Interactive elements MUST be native
+or correctly role-annotated controls, MUST have a visible focus indicator, a logical tab order, and
+an accessible name. Form errors MUST be programmatically associated with their fields. Acceptance
+criteria for any interactive feature MUST include the keyboard path.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### VI. Local-Only Data
+All user data MUST stay on the user's device (browser storage). The app MUST NOT have a backend,
+authentication, accounts, analytics, telemetry, or call any external service or network API at
+runtime. Stored data MUST be versioned or validated on read so corrupt or outdated data cannot
+crash the app.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Rationale: privacy by construction, zero hosting, zero accounts.
+
+### VII. Integer Grosz Amounts (NON-NEGOTIABLE)
+Every monetary amount MUST be stored, passed and computed as an integer number of grosz (1 PLN =
+100 grosz). Floating-point money MUST NOT be used in state, storage or calculations. Conversion
+to and from decimal PLN text MUST happen only at the input-parsing and display-formatting
+boundaries, and MUST reject or round input explicitly rather than silently. Amount types SHOULD be
+distinguishable in code (e.g. a named type alias) so a plain number is not mistaken for grosz.
+
+### VIII. Tested Financial Calculations
+Every function that computes, aggregates, parses or formats money (totals, balances, budgets
+remaining, conversions) MUST have unit tests (Vitest) covering normal cases, zero, negative values
+and rounding/boundary behaviour. Such logic MUST live in pure functions separate from UI so it is
+testable without rendering. A change to financial logic MUST NOT be merged with failing or missing
+tests. `npm test` MUST pass.
+
+## Technology & Scope Constraints
+
+- Stack: React, TypeScript, Vite, Vitest (as in `package.json`). Adding to this stack requires
+  the justification described in Principle I.
+- Out of scope, permanently unless this constitution is amended: backend services, authentication,
+  user accounts, sync, bank integrations, and any third-party hosted service.
+- Currency is PLN with grosz as the smallest unit; other currencies are out of scope.
+
+## Development Workflow & Quality Gates
+
+- Every feature spec MUST contain explicit, testable acceptance criteria. A feature without
+  acceptance criteria MUST NOT proceed to planning or implementation.
+- Plans MUST include a Constitution Check against Principles I–VIII; any violation MUST be listed
+  with its justification in the plan's complexity tracking.
+- Tasks MUST include tests for any financial calculation (Principle VIII) and a keyboard check for
+  any interactive UI (Principle V).
+- Before a feature is done: `npm run build` and `npm test` pass, and each acceptance criterion is
+  verified.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes other project practices. Amendments MUST be made by editing this file
+with a stated rationale, a version bump, and an updated Last Amended date; any amendment that
+removes or redefines a principle MUST also note what existing specs or code need migration.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Versioning follows semantic versioning: MAJOR for backward-incompatible removal or redefinition of
+a principle; MINOR for a new principle/section or materially expanded guidance; PATCH for
+clarifications and wording fixes.
+
+Compliance is reviewed at planning time (Constitution Check) and at review time for every change.
+Complexity beyond what these principles allow MUST be justified in writing.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03
