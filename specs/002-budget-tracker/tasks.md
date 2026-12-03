@@ -195,3 +195,10 @@ US3 (delete) → US4 (breakdown) → US5 (persistence) → US6 (gallery verifica
 - Money is integer grosz everywhere; text↔grosz conversion only in `parseAmount`/`formatMoney` (Constitution VII).
 - Components receive display-ready values; no money math in `src/components/` or JSX.
 - Commit after each task or logical group.
+
+---
+
+## Phase 10: Convergence
+
+- [ ] T038 CRITICAL: Move the budget prefill conversion out of the UI — replace `toText` in `src/tracker/BudgetForm.tsx` (float `g / 100` + `toFixed`, untested) with a pure, integer-only `formatAmountInput(amount: Grosz): string` (e.g. 2550 → `"25,50"`, 100000000 → `"1000000,00"`, 5 → `"0,05"`) in `src/budget/money.ts`, covered in `src/budget/money.test.ts` (normal, smallest, max, round-trip through `parseAmount`) per Constitution VII, III, VIII (contradicts)
+- [ ] T039 Make the list heading a real focus target after the last expense is deleted: `src/tracker/ExpenseList.tsx` calls `.focus()` on the Card's `<h2>`, which has no `tabIndex`, so focus is silently lost to `<body>`; give the heading `tabIndex={-1}` (e.g. an optional heading-focus prop/ref on `src/components/Card.tsx`, additive only) and confirm by keyboard that deleting the only expense leaves focus on "Wydatki w tym miesiącu" per US3/AC4, FR-019 (partial)
