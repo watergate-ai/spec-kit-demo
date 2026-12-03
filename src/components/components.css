@@ -1,0 +1,222 @@
+/* Global base rules and shared component styles. Uses only var(--group-name) tokens. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  line-height: var(--font-line-height);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: var(--font-weight-strong);
+  line-height: var(--font-line-height);
+}
+
+p {
+  margin: 0;
+}
+
+/* Text styles (one per entry of textStyles in tokens.ts) */
+.ds-text-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-strong);
+}
+
+.ds-text-heading {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-strong);
+}
+
+.ds-text-body {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-regular);
+}
+
+.ds-text-small {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+}
+
+.ds-text-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-strong);
+}
+
+/* Button */
+.ds-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-height: var(--size-control-height);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-weight: var(--font-weight-strong);
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.ds-button--primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-on);
+}
+
+.ds-button--primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.ds-button--secondary {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-accent);
+}
+
+.ds-button--secondary:hover:not(:disabled) {
+  background: var(--color-bg);
+}
+
+.ds-button--destructive {
+  background: var(--color-error);
+  border-color: var(--color-error);
+  color: var(--color-error-on);
+}
+
+.ds-button--destructive:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+/* Input */
+.ds-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ds-field__control {
+  width: 100%;
+  min-height: var(--size-control-height);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.ds-field--error .ds-field__control {
+  border-color: var(--color-error);
+}
+
+.ds-field__hint {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.ds-field__error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  overflow-wrap: anywhere;
+}
+
+/* Disabled state: one shared look for buttons and inputs.
+   :is() keeps specificity at (0,2,0) and the rule sits after the variant and error rules,
+   so it wins over them (including an input that is both disabled and in error). */
+:is(.ds-button, .ds-field__control):disabled {
+  background: var(--color-disabled-bg);
+  border-color: var(--color-disabled-border);
+  color: var(--color-disabled-text);
+  cursor: not-allowed;
+}
+
+/* Card */
+.ds-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+/* Badge */
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  overflow-wrap: anywhere;
+}
+
+.ds-badge--neutral {
+  background: var(--color-neutral-bg);
+  color: var(--color-neutral);
+}
+
+.ds-badge--positive {
+  background: var(--color-positive-bg);
+  color: var(--color-positive);
+}
+
+.ds-badge--warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.ds-badge--error {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+
+/* Empty state */
+.ds-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ds-empty__description {
+  color: var(--color-text-muted);
+}
+
+/* Keyboard focus: one shared ring for every interactive element (buttons, inputs, links) */
+:where(a[href], button, input):focus-visible {
+  outline: var(--size-focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--size-focus-ring-offset);
+}
