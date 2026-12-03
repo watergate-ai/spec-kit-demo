@@ -5,7 +5,7 @@ export type UsageRuleProps = {
 
 export function UsageRule({ use, avoid }: UsageRuleProps) {
   return (
-    <dl className="gallery-rule">
+    <dl className="gallery-rule ds-surface">
       <div>
         <dt className="ds-text-label">Use when</dt>
         <dd>{use}</dd>

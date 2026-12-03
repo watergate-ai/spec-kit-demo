@@ -44,7 +44,7 @@ export function ColourSection() {
     <Section id="colour" heading="Colour" intro="Light surfaces with a single restrained teal accent.">
       <div className="gallery-grid">
         {names.map((name) => (
-          <div key={name} className="gallery-swatch">
+          <div key={name} className="gallery-swatch ds-surface">
             <div
               className="gallery-swatch__chip"
               style={{ background: `var(${cssVar('color', name)})` }}

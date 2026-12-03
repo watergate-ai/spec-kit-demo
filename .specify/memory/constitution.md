@@ -1,16 +1,3 @@
-<!--
-Sync Impact Report
-- Version change: (unfilled template) → 1.0.0
-- Modified principles: none renamed (all principles newly defined from template placeholders)
-- Added principles: I. Simplicity First; II. Strict TypeScript; III. Reusable UI Components;
-  IV. Single Source of Design Tokens; V. Keyboard Accessibility; VI. Local-Only Data;
-  VII. Integer Grosz Amounts; VIII. Tested Financial Calculations
-- Added sections: Technology & Scope Constraints; Development Workflow & Quality Gates
-- Removed sections: none
-- Deferred TODOs: none
-- Templates reviewed (read-only, not modified here): plan/spec/tasks templates read this
-  constitution at runtime.
--->
 # Student Budget Tracker Constitution
 
 ## Core Principles

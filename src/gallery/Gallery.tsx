@@ -13,7 +13,10 @@ export function Gallery() {
           <ul className="gallery-nav">
             {sections.map(({ id, heading }) => (
               <li key={id}>
-                <a href={`#gallery-${id}`}>{heading}</a>
+                {/* A link, not a Button: navigation. Reuses the secondary button look. */}
+                <a className="ds-button ds-button--secondary" href={`#gallery-${id}`}>
+                  {heading}
+                </a>
               </li>
             ))}
           </ul>

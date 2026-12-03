@@ -68,6 +68,7 @@ p {
   font: inherit;
   font-weight: var(--font-weight-strong);
   text-align: center;
+  text-decoration: none;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
@@ -152,6 +153,13 @@ p {
   cursor: not-allowed;
 }
 
+/* Surface: the one shared look for raised containers (cards, empty states, gallery boxes) */
+.ds-surface {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
 /* Card */
 .ds-card {
   display: flex;
@@ -159,9 +167,6 @@ p {
   gap: var(--space-2);
   min-width: 0;
   padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
   overflow-wrap: anywhere;
 }
 
@@ -204,9 +209,8 @@ p {
   gap: var(--space-3);
   min-width: 0;
   padding: var(--space-6) var(--space-4);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  border-style: dashed;
+  border-color: var(--color-border-strong);
   text-align: center;
   overflow-wrap: anywhere;
 }
