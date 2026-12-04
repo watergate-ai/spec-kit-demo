@@ -1,5 +1,8 @@
 name: speckit-flow
-description: "Spec Kit: specify → clarify (loop until clear) → plan → tasks → analyze (loop until fixed) → implement → converge (loop until done)."
+description: "Spec Kit: specify → clarify → plan → tasks → analyze → implement → converge. Clarify, analyze and converge each repeat until a pass finds nothing, then a fresh confirmation pass must ALSO find nothing."
+# Every loop = work step + check (repeat while the pass found anything) + confirm step (fresh independent pass,
+# because a first "all clear" is often wrong) + confirm check (anything found -> back to the work step).
+# Findings of ALL severities (CRITICAL..LOW) count; the status files in .specify/status/ hold the count of the last pass.
 steps:
   - id: specify
     name: Specify
@@ -8,7 +11,7 @@ steps:
       /speckit-specify {{task}}
       Work autonomously, never ask the user questions; record assumptions in the spec.
 
-  # ── Clarify loop ── asks the USER; repeats until no ambiguity remains
+  # ───────────── CLARIFY (asks the user) ─────────────
   - id: clarify
     name: Clarify (asks you)
     model: claude-opus-5-5
@@ -18,12 +21,28 @@ steps:
       CEZ:ASK line (structured question card, max 5 questions, 2-4 concrete options each with your
       recommended option first and marked as recommended), wait for the answers, then encode them into the spec.
       Skip a question the spec or constitution already answers.
-      Afterwards write the number of ambiguities / [NEEDS CLARIFICATION] markers STILL remaining
-      (0 = spec fully clear) to .specify/status/clarify.txt (create the directory, file contains only the number).
+      Cover ALL remaining ambiguities, not only the critical ones: edge cases, error states, data limits,
+      accessibility, terminology, non-functional requirements.
+      Afterwards write the number of ambiguities / [NEEDS CLARIFICATION] markers STILL open
+      (0 = nothing left to ask) to .specify/status/clarify.txt (create the directory, file contains only the number).
   - id: clarify-check
-    name: Clarify clear?
+    name: Clarify pass clear?
     command: 'test "$(cat .specify/status/clarify.txt)" = 0 && ! grep -rq "NEEDS CLARIFICATION" specs/*/spec.md'
-    onFail: { retry: clarify, max: 6 }
+    onFail: { retry: clarify, max: 8 }
+  - id: clarify-confirm
+    name: Clarify confirmation pass
+    model: claude-opus-5-5
+    prompt: |
+      /speckit-clarify
+      This is an INDEPENDENT CONFIRMATION pass. Earlier passes claimed the spec was clear and have often been wrong.
+      Re-read the whole spec from scratch as a skeptic and look for anything still ambiguous, missing, contradictory
+      or untestable, of ANY severity. If you find something, ask the user via CEZ:ASK (same format as before) and
+      encode the answers into the spec. Do not invent questions the spec or constitution already answers.
+      Write the number of items you found in THIS pass (0 = really nothing) to .specify/status/clarify.txt.
+  - id: clarify-confirm-check
+    name: Clarify confirmed?
+    command: 'test "$(cat .specify/status/clarify.txt)" = 0 && ! grep -rq "NEEDS CLARIFICATION" specs/*/spec.md'
+    onFail: { retry: clarify, max: 8 }
 
   - id: plan
     name: Plan
@@ -37,36 +56,69 @@ steps:
     model: claude-sonnet-5-5
     prompt: /speckit-tasks
 
-  # ── Analyze loop ── repeats until a round finds nothing to fix
+  # ───────────── ANALYZE (fixes everything) ─────────────
   - id: analyze
-    name: Analyze + fix
+    name: Analyze + fix all
     model: claude-opus-5-5
     prompt: |
       /speckit-analyze
-      Then FIX every finding (CRITICAL to LOW) by editing spec.md, plan.md and tasks.md — do not only report.
-      Write the number of findings analyze reported in THIS round (before your fixes; 0 = already clean)
+      Then FIX EVERY finding of EVERY severity (CRITICAL, HIGH, MEDIUM and LOW) by editing spec.md, plan.md and
+      tasks.md — never leave "minor" ones for later and do not only report.
+      Write the number of findings analyze reported in THIS pass (before your fixes; 0 = already clean)
       to .specify/status/analyze.txt (file contains only the number).
   - id: analyze-check
-    name: Analyze clean?
+    name: Analyze pass clean?
     command: 'test "$(cat .specify/status/analyze.txt)" = 0'
-    onFail: { retry: analyze, max: 6 }
+    onFail: { retry: analyze, max: 8 }
+  - id: analyze-confirm
+    name: Analyze confirmation pass
+    model: claude-opus-5-5
+    prompt: |
+      /speckit-analyze
+      This is an INDEPENDENT CONFIRMATION pass after a pass that reported zero findings. Assume it missed things:
+      re-check coverage of every requirement by tasks, terminology drift, ordering/dependency errors, duplicated or
+      conflicting statements and constitution violations. Fix EVERY finding of EVERY severity (down to LOW) in
+      spec.md, plan.md and tasks.md. Write the number of findings in THIS pass (before fixes; 0 = really nothing)
+      to .specify/status/analyze.txt.
+  - id: analyze-confirm-check
+    name: Analyze confirmed?
+    command: 'test "$(cat .specify/status/analyze.txt)" = 0'
+    onFail: { retry: analyze, max: 8 }
 
-  # ── Converge loop ── implement, then converge appends any unbuilt work to tasks.md;
-  #    repeats implement → converge until nothing is left and the build is green
+  # ───────────── IMPLEMENT + CONVERGE ─────────────
   - id: implement
     name: Implement
     model: claude-sonnet-5-5
-    prompt: /speckit-implement
+    prompt: |
+      /speckit-implement
+      Complete EVERY open task in tasks.md, including the ones marked LOW priority or added by converge.
 
   - id: converge
     name: Converge
     model: claude-opus-5-5
     prompt: |
       /speckit-converge
-      Write the number of NEW tasks you appended to tasks.md in this round, plus failing build/test checks
-      (0 = code fully matches spec, plan and tasks)
-      to .specify/status/converge.txt (file contains only the number).
+      Append a task for EVERY real gap between the code and spec.md / plan.md / tasks.md / the constitution, of ANY
+      severity (also LOW). Do NOT invent new improvements or stylistic wishes that no document asks for, and do NOT
+      re-raise a gap that is already resolved: keep a log of resolved gaps in .specify/status/converge-resolved.md
+      and check it first, so every round has strictly fewer gaps than the one before.
+      Write the number of NEW tasks you appended in this pass plus failing build/test checks
+      (0 = code fully matches the documents) to .specify/status/converge.txt (file contains only the number).
   - id: converge-check
-    name: Converge done?
+    name: Converge pass clean?
+    command: 'test "$(cat .specify/status/converge.txt)" = 0 && npm run build'
+    onFail: { retry: implement, max: 6 }
+  - id: converge-confirm
+    name: Converge confirmation pass
+    model: claude-opus-5-5
+    prompt: |
+      /speckit-converge
+      This is an INDEPENDENT CONFIRMATION pass after a pass that reported zero gaps. Verify against the code itself
+      (not against the checkmarks in tasks.md): every functional requirement and success criterion, every task
+      marked done, the tests, the build. Append tasks for any real gap of ANY severity, but follow the same rules as
+      before (no new wishes, consult .specify/status/converge-resolved.md). Write the number of NEW tasks plus
+      failing checks in THIS pass (0 = really done) to .specify/status/converge.txt.
+  - id: converge-confirm-check
+    name: Converge confirmed?
     command: 'test "$(cat .specify/status/converge.txt)" = 0 && npm run build'
     onFail: { retry: implement, max: 6 }
